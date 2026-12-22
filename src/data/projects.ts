@@ -269,34 +269,7 @@ export const PROJECTS: ProjectItem[] = [
     blueprintMotif: 'notes',
   },
 
-  // 6. 7 Jun 2024 – 3 Jul 2026
-  {
-    id: 'weather-app',
-    title: 'Weather Application',
-    subtitle: 'API-Driven Live Forecast Web App',
-    category: 'Web Development',
-    description:
-      'A web-based weather application built with Python and Flask that retrieves weather data through an API and presents it in a clean, user-friendly interface.',
-    technologies: ['Python', 'Flask', 'HTML', 'CSS', 'Weather API'],
-    thumbnail: '/assets/aistudio/image_bd662d03.png',
-    screenshots: ['/assets/aistudio/image_bd662d03.png'],
-    previewFit: 'contain',
-    previewBg: 'light',
-    assetFolderLabel: 'public/assets/aistudio/image_bd662d03.png',
-    timeline: '7 Jun 2024 – 3 Jul 2026',
-    liveUrl: 'https://weather-1-i5f2.onrender.com',
-    githubUrl: 'https://github.com/MTahaRafique/weather-',
-    videoUrl: '',
-    status: 'Completed',
-    features: [
-      'Retrieves weather information dynamically through a weather API.',
-      'Clean Flask-rendered frontend built with HTML and CSS.',
-      'Deployed live on Render.',
-    ],
-    blueprintMotif: 'weather',
-  },
-
-  // 7. 12 Aug 2025 – 12 Nov 2025
+  // 6. 12 Aug 2025 – 12 Nov 2025
   {
     id: 'vantage-people',
     title: 'Vantage People',
@@ -365,7 +338,7 @@ export const PROJECTS: ProjectItem[] = [
     blueprintMotif: 'people',
   },
 
-  // 8. 4 Feb 2025 – 11 May 2025
+  // 7. 4 Feb 2025 – 11 May 2025
   {
     id: 'gameverse',
     title: 'GameVerse',
@@ -395,7 +368,7 @@ export const PROJECTS: ProjectItem[] = [
     blueprintMotif: 'games',
   },
 
-  // 9. 4 Oct 2024 – 19 Dec 2024
+  // 8. 4 Oct 2024 – 19 Dec 2024
   {
     id: 'library-system',
     title: 'Library Management System',
@@ -425,6 +398,33 @@ export const PROJECTS: ProjectItem[] = [
       'Deployed live on Render.',
     ],
     blueprintMotif: 'library',
+  },
+
+  // 9. 7 Jun 2024 – 3 Jul 2024
+  {
+    id: 'weather-app',
+    title: 'Weather Application',
+    subtitle: 'API-Driven Live Forecast Web App',
+    category: 'Web Development',
+    description:
+      'A web-based weather application built with Python and Flask that retrieves weather data through an API and presents it in a clean, user-friendly interface.',
+    technologies: ['Python', 'Flask', 'HTML', 'CSS', 'Weather API'],
+    thumbnail: '/assets/aistudio/image_bd662d03.png',
+    screenshots: ['/assets/aistudio/image_bd662d03.png'],
+    previewFit: 'contain',
+    previewBg: 'light',
+    assetFolderLabel: 'public/assets/aistudio/image_bd662d03.png',
+    timeline: '7 Jun 2024 – 3 Jul 2024',
+    liveUrl: 'https://weather-1-i5f2.onrender.com',
+    githubUrl: 'https://github.com/MTahaRafique/weather-',
+    videoUrl: '',
+    status: 'Completed',
+    features: [
+      'Retrieves weather information dynamically through a weather API.',
+      'Clean Flask-rendered frontend built with HTML and CSS.',
+      'Deployed live on Render.',
+    ],
+    blueprintMotif: 'weather',
   },
 
   // 10. 25 Jan 2024 – 25 Mar 2024
