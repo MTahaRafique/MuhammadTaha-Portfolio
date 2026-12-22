@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" class="dark" data-accent="blue">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Muhammad Taha — Software Engineer | AI &amp; Automation Enthusiast</title>
+    <meta
+      name="description"
+      content="Portfolio of Muhammad Taha — Software Engineering student at University of Gujrat (UOG), AI & Automation enthusiast, Flutter mobile app developer, machine learning practitioner, and freelance e-commerce seller based in Jhelum, Pakistan."
+    />
+    <meta name="author" content="Muhammad Taha" />
+    <meta
+      name="keywords"
+      content="Muhammad Taha, Software Engineer, AI Enthusiast, Automation, Machine Learning, Flutter, Dart, Python, Flask, FastAPI, Three.js, University of Gujrat, Jhelum, Pakistan, Portfolio"
+    />
+    <meta property="og:title" content="Muhammad Taha — Software Engineer | AI & Automation Enthusiast" />
+    <meta
+      property="og:description"
+      content="Explore web, mobile, AI, machine learning, and data analytics projects by Muhammad Taha — Software Engineering student at University of Gujrat."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Muhammad Taha — Software Engineer | AI & Automation Enthusiast" />
+    <meta
+      name="twitter:description"
+      content="Portfolio of Muhammad Taha — Software Engineering student, AI & Automation enthusiast, and mobile app developer."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Prevent flash of wrong theme/accent before React hydrates
+      try {
+        var savedMode = localStorage.getItem('mt-theme-mode');
+        var savedAccent = localStorage.getItem('mt-theme-accent');
+        var root = document.documentElement;
+        if (savedMode === 'light') {
+          root.classList.remove('dark');
+        } else {
+          root.classList.add('dark');
+        }
+        if (savedAccent === 'blue' || savedAccent === 'purple' || savedAccent === 'green' || savedAccent === 'red') {
+          root.setAttribute('data-accent', savedAccent);
+        } else {
+          root.setAttribute('data-accent', 'blue');
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
