@@ -3,46 +3,113 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="google-site-verification" content="Xe3DV8DmJZU3pqUVoO746mzo3YaTlL2Mhydrrj5zSJU" />
-    <title>Muhammad Taha — Software Engineer | AI &amp; Automation Enthusiast</title>
+
+    <!-- Google Search Console Verification -->
+    <meta
+      name="google-site-verification"
+      content="Xe3DV8DmJZU3pqUVoO746mzo3YaTlL2Mhydrrj5zSJU"
+    />
+
+    <!-- Primary SEO -->
+    <title>Muhammad Taha | Software Engineer, Web Developer &amp; AI Enthusiast</title>
+
     <meta
       name="description"
-      content="Portfolio of Muhammad Taha — Software Engineering student at University of Gujrat (UOG), AI & Automation enthusiast, Flutter mobile app developer, machine learning practitioner, and freelance e-commerce seller based in Jhelum, Pakistan."
+      content="Explore the portfolio of Muhammad Taha, Software Engineering student at University of Gujrat, Pakistan. Discover web development, mobile apps, AI, machine learning and automation projects."
     />
+
     <meta name="author" content="Muhammad Taha" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+
     <meta
       name="keywords"
-      content="Muhammad Taha, Software Engineer, AI Enthusiast, Automation, Machine Learning, Flutter, Dart, Python, Flask, FastAPI, Three.js, University of Gujrat, Jhelum, Pakistan, Portfolio"
+      content="Muhammad Taha, Muhammad Taha Portfolio, Software Engineer, Web Developer, AI Developer, AI Enthusiast, Machine Learning, Automation, Flutter Developer, Python Developer, FastAPI, Three.js, University of Gujrat, Pakistan"
     />
-    <meta property="og:title" content="Muhammad Taha — Software Engineer | AI & Automation Enthusiast" />
+
+    <meta name="theme-color" content="#050816" />
+
+    <!-- Canonical URL -->
+    <link
+      rel="canonical"
+      href="https://muhammadtaha-portfolio-zyfc.vercel.app/"
+    />
+
+    <!-- Open Graph / Facebook / LinkedIn -->
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://muhammadtaha-portfolio-zyfc.vercel.app/"
+    />
+    <meta property="og:site_name" content="Muhammad Taha Portfolio" />
+    <meta
+      property="og:title"
+      content="Muhammad Taha | Software Engineer & AI Enthusiast"
+    />
     <meta
       property="og:description"
-      content="Explore web, mobile, AI, machine learning, and data analytics projects by Muhammad Taha — Software Engineering student at University of Gujrat."
+      content="Explore Muhammad Taha's professional portfolio featuring software engineering, web development, mobile applications, AI and machine learning projects."
     />
-    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_PK" />
+
+    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Muhammad Taha — Software Engineer | AI & Automation Enthusiast" />
+    <meta
+      name="twitter:title"
+      content="Muhammad Taha | Software Engineer & AI Enthusiast"
+    />
     <meta
       name="twitter:description"
-      content="Portfolio of Muhammad Taha — Software Engineering student, AI & Automation enthusiast, and mobile app developer."
+      content="Explore my software engineering portfolio, development projects, AI applications and technical skills."
     />
+
+    <!-- Person Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Muhammad Taha",
+        "url": "https://muhammadtaha-portfolio-zyfc.vercel.app/",
+        "jobTitle": "Software Engineer",
+        "description": "Software Engineering student, web developer and AI and automation enthusiast from Pakistan.",
+        "affiliation": {
+          "@type": "CollegeOrUniversity",
+          "name": "University of Gujrat"
+        },
+        "knowsAbout": [
+          "Software Engineering",
+          "Web Development",
+          "Artificial Intelligence",
+          "Machine Learning",
+          "Automation",
+          "Python",
+          "Flutter",
+          "FastAPI",
+          "Data Analytics"
+        ]
+      }
+    </script>
+
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
     <link
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Theme Initialization -->
     <script>
-      // Always open portfolio in Dark mode with Green accent
       try {
         var root = document.documentElement;
-        root.classList.add('dark');
-        root.setAttribute('data-accent', 'green');
-        localStorage.removeItem('mt-theme-mode');
-        localStorage.removeItem('mt-theme-accent');
+        root.classList.add("dark");
+        root.setAttribute("data-accent", "green");
+        localStorage.removeItem("mt-theme-mode");
+        localStorage.removeItem("mt-theme-accent");
       } catch (e) {}
     </script>
   </head>
+
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
