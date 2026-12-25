@@ -20,32 +20,88 @@ const SERVICES: ServiceItem[] = [
     number: '01',
     title: 'Flutter Mobile App Development',
     description:
-      'Cross-platform Android and iOS applications engineered with Flutter, Dart, and Firebase — featuring clean architecture, responsive screens, smooth animations, and real-time data.',
-    highlights: ['Flutter & Dart', 'Firebase Auth & Firestore', 'REST APIs', 'Cross-Platform UI'],
+      'Cross-platform Android and iOS applications engineered with Flutter, Dart, and Firebase — featuring clean architecture, responsive screens, smooth animations, map integration, and real-time data.',
+    highlights: [
+      'Flutter',
+      'Dart',
+      'Firebase',
+      'Firebase Auth',
+      'Cloud Firestore',
+      'Android Studio',
+      'Map Integration',
+      'REST APIs',
+      'VS Code',
+      'Git & GitHub',
+    ],
     icon: Smartphone,
   },
   {
     number: '02',
     title: 'Web Development',
     description:
-      'Fast, responsive web applications, dashboards, and management systems crafted for reliability across desktop and mobile with clean backend architecture and relational databases.',
-    highlights: ['HTML / CSS / JS', 'Flask & FastAPI', 'ASP.NET', 'PostgreSQL & MySQL'],
+      'Fast, responsive web applications, dashboards, and database-backed management systems built across modern frontend, backend, relational database, and cloud deployment stacks.',
+    highlights: [
+      'HTML',
+      'CSS',
+      'JavaScript',
+      'Three.js',
+      'Python',
+      'Flask',
+      'FastAPI',
+      'ASP.NET',
+      'PostgreSQL',
+      'MySQL',
+      'Psycopg2',
+      'Supabase',
+      'Firebase',
+      'Google Sign-In',
+      'REST APIs',
+      'Git & GitHub',
+      'Vercel',
+      'Render',
+      'VS Code',
+      'Visual Studio 2022',
+    ],
     icon: Globe,
   },
   {
     number: '03',
     title: 'UI/UX Design',
     description:
-      'Clean, modern, user-focused interfaces designed with strong typography, balanced hierarchy, intuitive user flows, and crisp interactive prototypes ready for development.',
-    highlights: ['Figma Prototyping', 'Mobile & Web UI', 'Design Systems', 'Responsive UX'],
+      'Clean, modern, user-focused interfaces designed with strong typography, balanced hierarchy, intuitive user flows, dark/light themes, and crisp interactive prototypes ready for development.',
+    highlights: [
+      'Figma',
+      'Canva',
+      'PhotoRoom',
+      'Wireframing',
+      'Prototyping',
+      'Mobile App UI',
+      'Web Interfaces',
+      'Responsive Layouts',
+      'Dark & Light Themes',
+      'Visual Hierarchy',
+    ],
     icon: Palette,
   },
   {
     number: '04',
     title: 'E-Commerce Store Management',
     description:
-      'End-to-end online store support covering product research, SEO-focused listings, store branding, product visual editing, order handling, and customer communication.',
-    highlights: ['Etsy & Marketplaces', 'Listing SEO', 'Product Research', 'Canva & PhotoRoom'],
+      'End-to-end Etsy and eBay store management covering product research, product hunting, SEO-focused listings, store branding, visual editing, advertising, order handling, and customer support.',
+    highlights: [
+      'Etsy',
+      'eBay',
+      'Product Research',
+      'Product Hunting',
+      'Listing Creation',
+      'SEO Optimization',
+      'Store Branding',
+      'Digital Marketing & Ads',
+      'Order Management',
+      'Customer Communication',
+      'Canva',
+      'PhotoRoom',
+    ],
     icon: ShoppingBag,
   },
 ];
@@ -150,15 +206,27 @@ export function ServicesSection() {
                   {service.description}
                 </p>
 
-                {/* Bottom deliverables + action */}
+                {/* Bottom technologies + action */}
                 <div className="relative mt-auto pt-7">
-                  <p className="border-t border-[var(--border-subtle)] pt-4 text-xs leading-relaxed text-[var(--text-muted)]">
-                    {service.highlights.join(' · ')}
-                  </p>
+                  <div className="border-t border-[var(--border-subtle)] pt-4">
+                    <p className="mb-2.5 font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                      Technologies &amp; Tools
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {service.highlights.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/70 px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition-colors duration-200 group-hover:border-[var(--accent-border)]/45 group-hover:text-[var(--text-primary)]"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
 
                   <a
                     href="#contact"
-                    className="mt-3.5 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent-text)]"
+                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent-text)]"
                   >
                     <span>Discuss this service</span>
                     <ArrowUpRight

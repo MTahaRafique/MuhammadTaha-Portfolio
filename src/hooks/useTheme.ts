@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom';
 export type ThemeMode = 'dark' | 'light';
 export type AccentTheme = 'blue' | 'purple' | 'green' | 'red';
 
-export const ACCENT_ORDER: AccentTheme[] = ['blue', 'purple', 'green', 'red'];
+export const ACCENT_ORDER: AccentTheme[] = ['green', 'blue', 'purple', 'red'];
 
 export const ACCENT_META: Record<
   AccentTheme,
@@ -36,36 +36,12 @@ export const ACCENT_META: Record<
   },
 };
 
-const MODE_STORAGE_KEY = 'mt-theme-mode';
-const ACCENT_STORAGE_KEY = 'mt-theme-accent';
-
 function getInitialMode(): ThemeMode {
-  if (typeof window === 'undefined') return 'dark';
-  try {
-    const stored = window.localStorage.getItem(MODE_STORAGE_KEY);
-    if (stored === 'light' || stored === 'dark') return stored;
-  } catch {
-    // Ignore storage access errors
-  }
   return 'dark';
 }
 
 function getInitialAccent(): AccentTheme {
-  if (typeof window === 'undefined') return 'blue';
-  try {
-    const stored = window.localStorage.getItem(ACCENT_STORAGE_KEY);
-    if (
-      stored === 'blue' ||
-      stored === 'purple' ||
-      stored === 'green' ||
-      stored === 'red'
-    ) {
-      return stored;
-    }
-  } catch {
-    // Ignore storage access errors
-  }
-  return 'blue';
+  return 'green';
 }
 
 type DocumentWithTransition = Document & {
@@ -86,20 +62,10 @@ export function useTheme() {
     } else {
       root.classList.remove('dark');
     }
-    try {
-      window.localStorage.setItem(MODE_STORAGE_KEY, mode);
-    } catch {
-      // Ignore storage access errors
-    }
   }, [mode]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-accent', accent);
-    try {
-      window.localStorage.setItem(ACCENT_STORAGE_KEY, accent);
-    } catch {
-      // Ignore storage access errors
-    }
   }, [accent]);
 
   /**
@@ -164,7 +130,7 @@ export function useTheme() {
   };
 
   /**
-   * Cycles accent themes strictly in order: Blue -> Purple -> Green -> Soft Red
+   * Cycles accent themes strictly in order: Green -> Blue -> Purple -> Soft Red
    */
   const cycleAccent = () => {
     setAccent((prev) => {
