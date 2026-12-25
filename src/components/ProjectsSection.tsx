@@ -157,43 +157,102 @@ function MobileAppCard({
 
   return (
     <motion.article
-      initial={prefersReducedMotion ? undefined : { opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
+      initial={prefersReducedMotion ? undefined : { opacity: 0, y: 26, scale: 0.96 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.14 }}
       transition={{
-        duration: 0.48,
-        delay: Math.min(index * 0.06, 0.2),
+        duration: 0.56,
+        delay: Math.min(index * 0.08, 0.28),
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="surface-card surface-card-hover group flex h-full flex-col rounded-2xl p-6"
+      className="surface-card surface-card-hover group relative flex h-full flex-col overflow-hidden rounded-2xl p-6 hover:-translate-y-1.5"
     >
-      {/* Sleek Mobile Phone Mockup */}
-      <div
-        onClick={() => onSelect(project)}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onSelect(project);
-          }
+      {/* Accent top border sweep */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100"
+        style={{
+          background:
+            'linear-gradient(90deg, var(--accent), var(--accent-text), transparent)',
         }}
-        aria-label={`Open mobile app showcase for ${project.title}`}
-        className="mx-auto w-full max-w-[200px] cursor-pointer rounded-[1.85rem] border-[3px] border-[var(--border-strong)] bg-[#0c1322] p-2.5 transition-transform duration-300 group-hover:-translate-y-1.5"
-      >
-        <div
-          className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-white/20"
+      />
+
+      {/* Flagship Mobile Device Frame Stage */}
+      <div className="relative flex justify-center pt-1 pb-2">
+        {/* Ambient radial glow halo expanding behind the phone on hover */}
+        <span
           aria-hidden="true"
+          className="pointer-events-none absolute inset-x-4 top-6 bottom-2 rounded-full opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-65"
+          style={{
+            background:
+              'radial-gradient(circle, var(--accent-glow) 0%, transparent 72%)',
+          }}
         />
-        <BlueprintPreview project={project} aspectClass="aspect-square" />
+
         <div
-          className="mx-auto mt-3 h-1 w-14 rounded-full bg-white/15"
-          aria-hidden="true"
-        />
+          onClick={() => onSelect(project)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onSelect(project);
+            }
+          }}
+          aria-label={`Open mobile app showcase for ${project.title}`}
+          className="relative z-10 w-full max-w-[214px] cursor-pointer rounded-[2.15rem] border-[2px] border-[var(--border-strong)] bg-gradient-to-b from-[#1a2232] via-[#0d1422] to-[#080d18] p-[7px] shadow-[0_18px_42px_-20px_rgba(0,0,0,0.65)] transition-all duration-450 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-2 group-hover:scale-[1.03] group-hover:border-[var(--accent-border)] group-hover:shadow-[0_28px_54px_-18px_var(--accent-glow)]"
+        >
+          {/* Side hardware buttons hint */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-[3px] top-14 h-6 w-[2px] rounded-full bg-[var(--border-strong)]"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-[3px] top-16 h-9 w-[2px] rounded-full bg-[var(--border-strong)]"
+          />
+
+          {/* Inner Screen Container */}
+          <div className="relative overflow-hidden rounded-[1.7rem] bg-[#0a101d] p-2">
+            {/* Dynamic Island */}
+            <div
+              className="mx-auto mb-2.5 flex h-3.5 w-14 items-center justify-end rounded-full bg-black/90 px-1.5 ring-1 ring-white/10"
+              aria-hidden="true"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-slate-700/90" />
+            </div>
+
+            {/* App Preview Screen */}
+            <div className="relative overflow-hidden rounded-xl">
+              <BlueprintPreview project={project} aspectClass="aspect-square" />
+
+              {/* Subtle diagonal glass sheen sweep on hover */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -translate-x-full -skew-x-12 bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[180%]"
+              />
+
+              {/* Hover quick-inspect label gliding up */}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/75 via-black/35 to-transparent pt-6 pb-2 opacity-0 translate-y-2 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-white backdrop-blur-sm">
+                  <span>Inspect App</span>
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </span>
+              </div>
+            </div>
+
+            {/* Home Indicator */}
+            <div
+              className="mx-auto mt-2.5 h-1 w-14 rounded-full bg-white/25 transition-colors duration-300 group-hover:bg-[var(--accent-text)]"
+              aria-hidden="true"
+            />
+          </div>
+        </div>
       </div>
 
-      <div className="mt-6 flex flex-1 flex-col">
-        <p className="text-xs font-medium text-[var(--text-muted)]">
+      {/* App Meta & Actions */}
+      <div className="relative mt-5 flex flex-1 flex-col">
+        <p className="text-xs font-semibold" style={{ color: 'var(--accent-text)' }}>
           Flutter Mobile App
           {project.status === 'In Progress' ? ' · In Progress' : ''}
         </p>
@@ -209,22 +268,22 @@ function MobileAppCard({
           </p>
         )}
 
-        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+        <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-[var(--text-secondary)]">
           {project.description}
         </p>
 
-        <p className="mt-3 text-xs text-[var(--text-muted)]">
+        <p className="mt-3 border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--text-muted)]">
           {project.technologies.join(' · ')}
         </p>
 
-        <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
           <button
             type="button"
             onClick={() => onSelect(project)}
             className="accent-btn inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
           >
             <span>View Details</span>
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
           </button>
 
           {hasApk && (

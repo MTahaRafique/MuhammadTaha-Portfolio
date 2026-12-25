@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 interface PreloaderProps {
   onComplete?: () => void;
 }
 
-const LINE_ONE = Array.from('MUHAMMAD');
-const LINE_TWO = Array.from('TAHA');
+const FULL_NAME = 'MUHAMMAD TAHA';
+const FIRST_NAME_END = 8; // 'MUHAMMAD'.length
 
 export function Preloader({ onComplete }: PreloaderProps) {
   const prefersReducedMotion = useReducedMotion() ?? false;
-  const [phase, setPhase] = useState<'enter' | 'exit' | 'done'>('enter');
+  const [visibleCount, setVisibleCount] = useState(prefersReducedMotion ? FULL_NAME.length : 0);
+  const [phase, setPhase] = useState<'typing' | 'hold' | 'fadeName' | 'open' | 'done'>(
+    prefersReducedMotion ? 'hold' : 'typing'
+  );
 
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
@@ -21,210 +24,217 @@ export function Preloader({ onComplete }: PreloaderProps) {
         document.body.style.overflow = prevOverflow;
         setPhase('done');
         onComplete?.();
-      }, 280);
+      }, 300);
       return () => {
         document.body.style.overflow = prevOverflow;
         window.clearTimeout(doneTimer);
       };
     }
 
-    const exitTimer = window.setTimeout(() => {
-      setPhase('exit');
-      document.body.style.overflow = prevOverflow;
-    }, 1850);
+    const timers: number[] = [];
 
-    const doneTimer = window.setTimeout(() => {
-      setPhase('done');
-      onComplete?.();
-    }, 2680);
+    // 1. Reveal strictly one alphabet at a time (~120ms per letter)
+    let elapsed = 220;
+    for (let i = 1; i <= FULL_NAME.length; i++) {
+      const char = FULL_NAME[i - 1];
+      const stepDelay = char === ' ' ? 150 : 120;
+      const count = i;
+      timers.push(
+        window.setTimeout(() => {
+          setVisibleCount(count);
+        }, elapsed)
+      );
+      elapsed += stepDelay;
+    }
+
+    // 2. Hold complete name gracefully with shimmer
+    const holdAt = elapsed + 80;
+    timers.push(window.setTimeout(() => setPhase('hold'), holdAt));
+
+    // 3. Remove/fade out the name FIRST while curtains remain closed
+    const fadeNameAt = holdAt + 880;
+    timers.push(window.setTimeout(() => setPhase('fadeName'), fadeNameAt));
+
+    // 4. After name is completely gone, smoothly open curtains to reveal portfolio
+    const openAt = fadeNameAt + 560;
+    timers.push(
+      window.setTimeout(() => {
+        setPhase('open');
+        document.body.style.overflow = prevOverflow;
+      }, openAt)
+    );
+
+    // 5. Unmount cleanly
+    const doneAt = openAt + 780;
+    timers.push(
+      window.setTimeout(() => {
+        setPhase('done');
+        onComplete?.();
+      }, doneAt)
+    );
 
     return () => {
       document.body.style.overflow = prevOverflow;
-      window.clearTimeout(exitTimer);
-      window.clearTimeout(doneTimer);
+      timers.forEach((id) => window.clearTimeout(id));
     };
   }, [onComplete, prefersReducedMotion]);
 
   if (phase === 'done') return null;
 
+  const isNameRemoved = phase === 'fadeName' || phase === 'open';
+
   return (
-    <AnimatePresence>
-      <div
-        key="cinematic-preloader"
-        className={`fixed inset-0 z-[100] overflow-hidden ${
-          phase === 'exit' ? 'pointer-events-none' : 'pointer-events-auto'
-        }`}
-        aria-label="Muhammad Taha portfolio intro"
-        role="status"
+    <div
+      className={`fixed inset-0 z-[100] overflow-hidden ${
+        phase === 'open' ? 'pointer-events-none' : 'pointer-events-auto'
+      }`}
+      aria-label="Muhammad Taha"
+      role="status"
+    >
+      {/* Top Curtain */}
+      <motion.div
+        initial={{ y: '0%' }}
+        animate={{ y: phase === 'open' ? '-100%' : '0%' }}
+        transition={{ duration: 0.76, ease: [0.76, 0, 0.24, 1] }}
+        className="absolute inset-x-0 top-0 h-1/2 overflow-hidden bg-[var(--bg-canvas)]"
       >
-        {/* Top Split Curtain */}
-        <motion.div
-          initial={{ y: '0%' }}
-          animate={{ y: phase === 'exit' ? '-100%' : '0%' }}
-          transition={{ duration: 0.78, ease: [0.76, 0, 0.24, 1] }}
-          className="absolute inset-x-0 top-0 h-1/2 overflow-hidden bg-[var(--bg-canvas)]"
-        >
-          <div className="hero-grid-bg pointer-events-none absolute inset-x-0 top-0 h-[100svh] opacity-40" />
-          <div
-            className="pointer-events-none absolute left-1/2 top-full h-[380px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-45 blur-3xl"
-            style={{
-              background:
-                'radial-gradient(circle, var(--accent-glow) 0%, var(--accent-soft) 42%, transparent 72%)',
-            }}
-          />
-          <div className="absolute inset-x-0 bottom-0 h-px bg-[var(--border-subtle)]" />
-        </motion.div>
-
-        {/* Bottom Split Curtain */}
-        <motion.div
-          initial={{ y: '0%' }}
-          animate={{ y: phase === 'exit' ? '100%' : '0%' }}
-          transition={{ duration: 0.78, ease: [0.76, 0, 0.24, 1] }}
-          className="absolute inset-x-0 bottom-0 h-1/2 overflow-hidden bg-[var(--bg-canvas)]"
-        >
-          <div className="hero-grid-bg pointer-events-none absolute inset-x-0 bottom-0 h-[100svh] opacity-40" />
-          <div
-            className="pointer-events-none absolute left-1/2 top-0 h-[380px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-45 blur-3xl"
-            style={{
-              background:
-                'radial-gradient(circle, var(--accent-glow) 0%, var(--accent-soft) 42%, transparent 72%)',
-            }}
-          />
-          <div className="absolute inset-x-0 top-0 h-px bg-[var(--border-subtle)]" />
-        </motion.div>
-
-        {/* Center Seam Flash Line expanding across screen */}
-        <motion.div
-          initial={{ scaleX: 0, opacity: 0 }}
-          animate={
-            phase === 'exit'
-              ? { scaleX: 1, opacity: [1, 0.9, 0] }
-              : { scaleX: 0.6, opacity: [0, 0.85, 0.85] }
-          }
-          transition={{
-            duration: phase === 'exit' ? 0.52 : 1.0,
-            delay: phase === 'exit' ? 0 : 0.45,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className="absolute left-0 right-0 top-1/2 z-20 h-[1.5px] -translate-y-1/2 origin-center"
+        <div
+          className="pointer-events-none absolute left-1/2 top-full h-[280px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-35 blur-3xl"
           style={{
             background:
-              'linear-gradient(90deg, transparent 0%, var(--accent-border) 22%, var(--accent) 50%, var(--accent-border) 78%, transparent 100%)',
-            boxShadow: '0 0 18px var(--accent-glow)',
+              'radial-gradient(circle, var(--accent-glow) 0%, transparent 72%)',
           }}
         />
+      </motion.div>
 
-        {/* Monumental Full-Screen Name Stage */}
-        <motion.div
-          initial={{ opacity: 1, scale: 1 }}
-          animate={
-            phase === 'exit'
-              ? { opacity: 0, scale: 1.08, filter: 'blur(8px)' }
-              : { opacity: 1, scale: 1, filter: 'blur(0px)' }
-          }
-          transition={{
-            duration: phase === 'exit' ? 0.42 : 0.3,
-            ease: [0.16, 1, 0.3, 1],
+      {/* Bottom Curtain */}
+      <motion.div
+        initial={{ y: '0%' }}
+        animate={{ y: phase === 'open' ? '100%' : '0%' }}
+        transition={{ duration: 0.76, ease: [0.76, 0, 0.24, 1] }}
+        className="absolute inset-x-0 bottom-0 h-1/2 overflow-hidden bg-[var(--bg-canvas)]"
+      >
+        <div
+          className="pointer-events-none absolute left-1/2 top-0 h-[280px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-35 blur-3xl"
+          style={{
+            background:
+              'radial-gradient(circle, var(--accent-glow) 0%, transparent 72%)',
           }}
-          className="relative z-30 flex h-full w-full flex-col items-center justify-center px-5 select-none"
+        />
+      </motion.div>
+
+      {/* Subtle center seam line that flashes open when curtains part */}
+      <motion.div
+        initial={{ scaleX: 0, opacity: 0 }}
+        animate={
+          phase === 'open'
+            ? { scaleX: 1, opacity: [0.9, 0.6, 0] }
+            : phase === 'fadeName'
+            ? { scaleX: 0.45, opacity: 0.7 }
+            : { scaleX: 0, opacity: 0 }
+        }
+        transition={{ duration: phase === 'open' ? 0.55 : 0.45, ease: [0.16, 1, 0.3, 1] }}
+        className="absolute left-0 right-0 top-1/2 z-20 h-[1px] -translate-y-1/2 origin-center"
+        style={{
+          background:
+            'linear-gradient(90deg, transparent 0%, var(--accent-border) 25%, var(--accent) 50%, var(--accent-border) 75%, transparent 100%)',
+          boxShadow: '0 0 14px var(--accent-glow)',
+        }}
+      />
+
+      {/* Centered Refined Name Stage — STRICTLY ONE-BY-ONE ALPHABETS, NAME ONLY */}
+      <div className="relative z-30 flex h-full w-full flex-col items-center justify-center px-6 select-none">
+        <motion.div
+          initial={{ opacity: 1, y: 0, scale: 1 }}
+          animate={
+            isNameRemoved
+              ? { opacity: 0, y: -14, scale: 0.96, filter: 'blur(6px)' }
+              : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
+          }
+          transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+          className="relative flex flex-col items-center overflow-hidden px-2 py-2"
         >
-          {/* Ambient radial spotlight */}
-          <motion.div
-            initial={{ scale: 0.6, opacity: 0 }}
-            animate={{ scale: [0.6, 1.1, 1], opacity: [0, 0.55, 0.4] }}
-            transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
-            className="pointer-events-none absolute h-[280px] w-[280px] rounded-full blur-3xl sm:h-[420px] sm:w-[420px]"
-            style={{
-              background:
-                'radial-gradient(circle, var(--accent-glow) 0%, transparent 70%)',
-            }}
-          />
+          <h1 className="relative flex items-center justify-center whitespace-nowrap font-display text-[clamp(1.65rem,4.6vw,3.35rem)] font-bold uppercase tracking-[0.22em] sm:tracking-[0.28em]">
+            {Array.from(FULL_NAME).map((char, idx) => {
+              const isVisible = idx < visibleCount;
+              const isLastName = idx > FIRST_NAME_END;
 
-          {/* Top tiny accent eyebrow */}
-          <motion.p
-            initial={{ opacity: 0, y: 12, letterSpacing: '0.45em' }}
-            animate={{ opacity: 1, y: 0, letterSpacing: '0.32em' }}
-            transition={{ duration: 0.6, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-4 font-mono text-[11px] font-medium uppercase sm:text-xs"
-            style={{ color: 'var(--accent-text)' }}
-          >
-            Portfolio · 2026
-          </motion.p>
+              if (char === ' ') {
+                return (
+                  <span key={`sp-${idx}`} className="inline-block w-[0.45em]" aria-hidden="true" />
+                );
+              }
 
-          {/* MUHAMMAD TAHA — Full-impact kinetic letter reveal */}
-          <h1 className="relative flex flex-col items-center justify-center text-center font-display font-bold uppercase leading-[0.94] tracking-[0.09em] text-[var(--text-primary)] sm:flex-row sm:gap-x-[0.38em] sm:tracking-[0.11em]">
-            <span className="inline-flex overflow-hidden py-1">
-              {LINE_ONE.map((char, i) => (
+              return (
                 <motion.span
-                  key={`m-${i}`}
-                  initial={{ y: '115%', opacity: 0, rotateX: -55 }}
-                  animate={{ y: '0%', opacity: 1, rotateX: 0 }}
+                  key={`${char}-${idx}`}
+                  initial={false}
+                  animate={
+                    isVisible
+                      ? { opacity: 1, y: 0, scale: 1 }
+                      : { opacity: 0, y: 12, scale: 0.86 }
+                  }
                   transition={{
-                    duration: 0.62,
-                    delay: 0.08 + i * 0.042,
+                    duration: 0.28,
                     ease: [0.16, 1, 0.3, 1],
                   }}
-                  className="inline-block text-[clamp(2.5rem,9.5vw,6.8rem)]"
+                  className="relative inline-block"
                   style={{
-                    textShadow: '0 0 36px var(--accent-glow)',
-                    transformOrigin: 'bottom center',
+                    color: isLastName ? 'var(--accent-text)' : 'var(--text-primary)',
+                    textShadow: isVisible ? '0 0 24px var(--accent-glow)' : 'none',
                   }}
                 >
                   {char}
+                  {idx === visibleCount - 1 && (phase === 'typing' || phase === 'hold') && (
+                    <motion.span
+                      aria-hidden="true"
+                      animate={{ opacity: [1, 1, 0.15, 1] }}
+                      transition={{ duration: 0.65, repeat: Infinity, ease: 'easeInOut' }}
+                      className="pointer-events-none absolute -right-[0.14em] top-[0.06em] h-[0.88em] w-[2px] rounded-full"
+                      style={{
+                        backgroundColor: 'var(--accent)',
+                        boxShadow: '0 0 10px var(--accent-glow)',
+                      }}
+                    />
+                  )}
                 </motion.span>
-              ))}
-            </span>
-
-            <span className="inline-flex overflow-hidden py-1">
-              {LINE_TWO.map((char, i) => (
-                <motion.span
-                  key={`t-${i}`}
-                  initial={{ y: '115%', opacity: 0, rotateX: -55 }}
-                  animate={{ y: '0%', opacity: 1, rotateX: 0 }}
-                  transition={{
-                    duration: 0.62,
-                    delay: 0.42 + i * 0.055,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  className="inline-block text-[clamp(2.5rem,9.5vw,6.8rem)]"
-                  style={{
-                    color: 'var(--accent-text)',
-                    textShadow: '0 0 38px var(--accent-glow)',
-                    transformOrigin: 'bottom center',
-                  }}
-                >
-                  {char}
-                </motion.span>
-              ))}
-            </span>
+              );
+            })}
           </h1>
 
-          {/* Subtitle hairline wipe */}
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 0.85, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.82, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-5 font-sans text-xs font-medium tracking-[0.22em] uppercase text-[var(--text-secondary)] sm:text-sm"
-          >
-            Software Engineer · AI &amp; Flutter
-          </motion.p>
-
-          {/* Expanding center loading bar */}
-          <div className="relative mt-7 h-[2px] w-44 overflow-hidden rounded-full bg-[var(--border-subtle)] sm:w-56">
-            <motion.div
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 1.55, delay: 0.15, ease: [0.65, 0, 0.35, 1] }}
-              className="h-full w-full origin-left rounded-full"
+          {/* Soft light sheen gliding once across the completed name */}
+          {phase === 'hold' && (
+            <motion.span
+              aria-hidden="true"
+              initial={{ x: '-130%', opacity: 0 }}
+              animate={{ x: '150%', opacity: [0, 0.85, 0] }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-12 mix-blend-screen"
               style={{
                 background:
-                  'linear-gradient(90deg, var(--accent-border) 0%, var(--accent) 55%, var(--accent-text) 100%)',
-                boxShadow: '0 0 12px var(--accent-glow)',
+                  'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%)',
               }}
             />
-          </div>
+          )}
+
+          {/* Subtle underline expanding once name finishes */}
+          <motion.span
+            aria-hidden="true"
+            initial={{ scaleX: 0, opacity: 0 }}
+            animate={
+              phase === 'hold'
+                ? { scaleX: 1, opacity: 0.7 }
+                : { scaleX: 0, opacity: 0 }
+            }
+            transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-3 block h-[1.5px] w-28 origin-center rounded-full sm:w-36"
+            style={{
+              background:
+                'linear-gradient(90deg, transparent, var(--accent), transparent)',
+            }}
+          />
         </motion.div>
       </div>
-    </AnimatePresence>
+    </div>
   );
 }

@@ -1,8 +1,10 @@
-import { type PointerEvent, type WheelEvent, useEffect, useState } from 'react';
+import { type PointerEvent, type WheelEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   Award,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   ExternalLink,
   Eye,
@@ -39,9 +41,10 @@ function CertificateImageFrame({
           src={certificate.imagePath}
           alt={`Original certificate: ${certificate.title} issued by ${certificate.organization}`}
           loading={prominent ? 'eager' : 'lazy'}
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
-          className="h-full w-full object-contain p-1 transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+          className="h-full w-full object-contain p-1 transition-transform duration-350 ease-out group-hover:scale-[1.02]"
         />
       )}
 
@@ -339,6 +342,324 @@ function ZoomableCertificateViewer({ certificate }: { certificate: CertificateIt
   );
 }
 
+function CertificateCard({
+  cert,
+  index,
+  prefersReducedMotion,
+  onSelect,
+  className = '',
+}: {
+  cert: CertificateItem;
+  index: number;
+  prefersReducedMotion: boolean;
+  onSelect: (cert: CertificateItem) => void;
+  className?: string;
+}) {
+  return (
+    <motion.article
+      initial={prefersReducedMotion ? undefined : { opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{
+        duration: 0.45,
+        delay: Math.min(index * 0.04, 0.2),
+        ease: [0.16, 1, 0.3, 1],
+      }}
+      className={`surface-card surface-card-hover group flex h-full flex-col rounded-2xl p-5 hover:-translate-y-0.5 ${className}`}
+    >
+      <div
+        onClick={() => onSelect(cert)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSelect(cert);
+          }
+        }}
+        className="cursor-pointer"
+        aria-label={`Open high-resolution view for ${cert.title}`}
+      >
+        <CertificateImageFrame certificate={cert} />
+      </div>
+
+      <div className="mt-5 flex flex-1 flex-col">
+        <p className="text-xs font-medium text-[var(--text-muted)]">
+          {cert.organization}
+          {cert.grade ? ` · ${cert.grade}` : ''}
+        </p>
+
+        <h3 className="mt-1 font-display text-lg font-semibold leading-snug tracking-tight text-[var(--text-primary)]">
+          {cert.title}
+        </h3>
+
+        <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
+          {cert.completionInfo}
+        </p>
+
+        {cert.credentialId && (
+          <p className="mt-2 font-mono text-[11px] text-[var(--text-muted)]">
+            ID: <span className="text-[var(--text-primary)]">{cert.credentialId}</span>
+          </p>
+        )}
+
+        <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
+          {cert.topics.slice(0, 4).join(' · ')}
+          {cert.topics.length > 4 ? ` · +${cert.topics.length - 4} more` : ''}
+        </p>
+
+        {/* Actions: View Original Certificate + Verify ID link */}
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
+          <button
+            type="button"
+            onClick={() => onSelect(cert)}
+            className="accent-btn inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
+          >
+            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>View Original Certificate</span>
+          </button>
+
+          {cert.verifyUrl && (
+            <a
+              href={cert.verifyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ghost-btn inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap"
+              title={cert.verifyUrl}
+            >
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Verify ID</span>
+            </a>
+          )}
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
+function CourseraSlider({
+  certificates,
+  prefersReducedMotion,
+  isModalOpen,
+  onSelect,
+}: {
+  certificates: CertificateItem[];
+  prefersReducedMotion: boolean;
+  isModalOpen: boolean;
+  onSelect: (cert: CertificateItem) => void;
+}) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    setActiveIndex(0);
+    if (trackRef.current) {
+      trackRef.current.scrollTo({ left: 0, behavior: 'auto' });
+    }
+  }, [certificates.length]);
+
+  const getStepWidth = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return 360;
+    const firstCard = track.querySelector<HTMLElement>('[data-slide-card]');
+    return firstCard ? firstCard.offsetWidth + 24 : 360;
+  }, []);
+
+  const scrollToIndex = useCallback(
+    (index: number) => {
+      const track = trackRef.current;
+      if (!track || certificates.length === 0) return;
+      const wrapped = ((index % certificates.length) + certificates.length) % certificates.length;
+      const targetLeft =
+        wrapped === 0
+          ? 0
+          : Math.min(wrapped * getStepWidth(), Math.max(0, track.scrollWidth - track.clientWidth));
+      track.scrollTo({
+        left: targetLeft,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      });
+      setActiveIndex(wrapped);
+    },
+    [certificates.length, getStepWidth, prefersReducedMotion]
+  );
+
+  const handleSlideBy = useCallback(
+    (dir: -1 | 1) => {
+      const track = trackRef.current;
+      if (!track) return;
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      if (dir === 1 && track.scrollLeft >= maxScroll - 8) {
+        scrollToIndex(0);
+        return;
+      }
+      if (dir === -1 && track.scrollLeft <= 8) {
+        scrollToIndex(certificates.length - 1);
+        return;
+      }
+      scrollToIndex(activeIndex + dir);
+    },
+    [activeIndex, certificates.length, scrollToIndex]
+  );
+
+  // Track active dot based on manual scroll/swipe
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const step = getStepWidth();
+        const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+        if (maxScroll > 0 && track.scrollLeft >= maxScroll - 10) {
+          setActiveIndex(certificates.length - 1);
+        } else {
+          const idx = Math.round(track.scrollLeft / step);
+          setActiveIndex(Math.min(Math.max(0, idx), certificates.length - 1));
+        }
+      });
+    };
+    track.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      track.removeEventListener('scroll', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [certificates.length, getStepWidth]);
+
+  // Pause auto-slide when offscreen
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const observer = new IntersectionObserver(
+      (entries) => setInView(Boolean(entries[0]?.isIntersecting)),
+      { threshold: 0.15 }
+    );
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, []);
+
+  // Gentle left-to-right auto-slide when visible and not interacted with
+  useEffect(() => {
+    if (
+      prefersReducedMotion ||
+      isPaused ||
+      isModalOpen ||
+      !inView ||
+      certificates.length <= 1
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      handleSlideBy(1);
+    }, 3800);
+    return () => window.clearInterval(timer);
+  }, [prefersReducedMotion, isPaused, isModalOpen, inView, certificates.length, handleSlideBy]);
+
+  return (
+    <div
+      className="mt-14"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocusCapture={() => setIsPaused(true)}
+      onBlurCapture={() => setIsPaused(false)}
+      onTouchStart={() => setIsPaused(true)}
+      onTouchEnd={() => setIsPaused(false)}
+    >
+      {/* Header row with Left / Right slider controls */}
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold" style={{ color: 'var(--accent-text)' }}>
+            Google / Coursera
+          </p>
+          <h3 className="mt-0.5 font-display text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
+            Coursera Professional Certificates
+          </h3>
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
+            {certificates.length}{' '}
+            {certificates.length === 1 ? 'certificate' : 'certificates'} · Slide left to right
+          </p>
+        </div>
+
+        {certificates.length > 1 && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleSlideBy(-1)}
+              aria-label="Slide Coursera certificates left"
+              className="ghost-btn flex h-10 w-10 items-center justify-center rounded-full cursor-pointer transition-transform duration-200 hover:-translate-x-0.5"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSlideBy(1)}
+              aria-label="Slide Coursera certificates right"
+              className="accent-btn flex h-10 w-10 items-center justify-center rounded-full cursor-pointer transition-transform duration-200 hover:translate-x-0.5"
+            >
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Single-line Horizontal Slider Track */}
+      <div className="relative">
+        <div
+          ref={trackRef}
+          className="no-scrollbar flex flex-nowrap gap-6 overflow-x-auto pb-2 snap-x snap-mandatory scroll-smooth"
+          role="region"
+          aria-label="Coursera certificates carousel"
+        >
+          {certificates.map((cert, index) => (
+            <div
+              key={cert.id}
+              data-slide-card
+              className="w-[86%] shrink-0 snap-start sm:w-[47%] lg:w-[calc((100%-3rem)/3)]"
+            >
+              <CertificateCard
+                cert={cert}
+                index={index}
+                prefersReducedMotion={prefersReducedMotion}
+                onSelect={onSelect}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Compact interactive progress dots */}
+      {certificates.length > 1 && (
+        <div
+          className="mt-4 flex items-center justify-center gap-2"
+          aria-label="Coursera carousel progress"
+        >
+          {certificates.map((cert, idx) => {
+            const isActive = idx === activeIndex;
+            return (
+              <button
+                key={cert.id}
+                type="button"
+                onClick={() => scrollToIndex(idx)}
+                aria-label={`Go to ${cert.title}`}
+                aria-current={isActive ? 'true' : undefined}
+                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                  isActive
+                    ? 'w-7'
+                    : 'w-2 bg-[var(--border-strong)] hover:bg-[var(--text-muted)]'
+                }`}
+                style={isActive ? { backgroundColor: 'var(--accent)' } : undefined}
+              />
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function CertificationsSection() {
   const prefersReducedMotion = useReducedMotion() ?? false;
   const [selectedCert, setSelectedCert] = useState<CertificateItem | null>(null);
@@ -353,7 +674,14 @@ export function CertificationsSection() {
     activeGroup === 'All' || activeGroup === 'Training & Academic'
       ? filteredCerts.find((c) => c.id === 'navttc-ai')
       : undefined;
-  const otherCerts = filteredCerts.filter((c) => c.id !== navttcCert?.id);
+
+  const internshipAndEcomCerts = filteredCerts.filter(
+    (c) => c.group === 'Internship & E-Commerce'
+  );
+
+  const courseraCerts = filteredCerts.filter(
+    (c) => c.organization.toLowerCase().includes('coursera')
+  );
 
   useEffect(() => {
     if (!selectedCert) return;
@@ -523,90 +851,41 @@ export function CertificationsSection() {
           </motion.article>
         )}
 
-        {/* Remaining Certificates */}
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {otherCerts.map((cert, index) => (
-            <motion.article
-              key={cert.id}
-              initial={prefersReducedMotion ? undefined : { opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{
-                duration: 0.45,
-                delay: Math.min(index * 0.04, 0.2),
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="surface-card surface-card-hover group flex h-full flex-col rounded-2xl p-5"
-            >
-              <div
-                onClick={() => setSelectedCert(cert)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setSelectedCert(cert);
-                  }
-                }}
-                className="cursor-pointer"
-                aria-label={`Open high-resolution view for ${cert.title}`}
-              >
-                <CertificateImageFrame certificate={cert} />
-              </div>
+        {/* 2. RIGHT BELOW NAVTTC: Internship & E-Commerce Certificates (Clean 2-col grid) */}
+        {internshipAndEcomCerts.length > 0 && (
+          <div className="mt-12">
+            <div className="mb-5">
+              <p className="text-xs font-semibold" style={{ color: 'var(--accent-text)' }}>
+                Hands-On Experience
+              </p>
+              <h3 className="mt-0.5 font-display text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
+                Internship &amp; E-Commerce Certificates
+              </h3>
+            </div>
 
-              <div className="mt-5 flex flex-1 flex-col">
-                <p className="text-xs font-medium text-[var(--text-muted)]">
-                  {cert.organization}
-                  {cert.grade ? ` · ${cert.grade}` : ''}
-                </p>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {internshipAndEcomCerts.map((cert, index) => (
+                <CertificateCard
+                  key={cert.id}
+                  cert={cert}
+                  index={index}
+                  prefersReducedMotion={prefersReducedMotion}
+                  onSelect={setSelectedCert}
+                />
+              ))}
+            </div>
+          </div>
+        )}
 
-                <h3 className="mt-1 font-display text-lg font-semibold leading-snug tracking-tight text-[var(--text-primary)]">
-                  {cert.title}
-                </h3>
-
-                <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
-                  {cert.completionInfo}
-                </p>
-
-                {cert.credentialId && (
-                  <p className="mt-2 font-mono text-[11px] text-[var(--text-muted)]">
-                    ID: <span className="text-[var(--text-primary)]">{cert.credentialId}</span>
-                  </p>
-                )}
-
-                <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
-                  {cert.topics.slice(0, 4).join(' · ')}
-                  {cert.topics.length > 4 ? ` · +${cert.topics.length - 4} more` : ''}
-                </p>
-
-                {/* Actions: View Original Certificate + ID/Verify link right next to it */}
-                <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCert(cert)}
-                    className="accent-btn inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
-                  >
-                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>View Original Certificate</span>
-                  </button>
-
-                  {cert.verifyUrl && (
-                    <a
-                      href={cert.verifyUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ghost-btn inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap"
-                      title={cert.verifyUrl}
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Verify ID</span>
-                    </a>
-                  )}
-                </div>
-              </div>
-            </motion.article>
-          ))}
-        </div>
+        {/* 3. BELOW INTERNSHIP & E-COMMERCE: Coursera Certificates Single-Line Left-to-Right Slider */}
+        {courseraCerts.length > 0 && (
+          <CourseraSlider
+            certificates={courseraCerts}
+            prefersReducedMotion={prefersReducedMotion}
+            isModalOpen={Boolean(selectedCert)}
+            onSelect={setSelectedCert}
+          />
+        )}
 
         {/* High-Resolution Certificate Modal: TOP = ID & URL, MIDDLE = Image, BOTTOM = Details */}
         <AnimatePresence>

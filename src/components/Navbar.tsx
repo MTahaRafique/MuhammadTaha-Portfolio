@@ -22,11 +22,16 @@ export function Navbar({ mode, accent, onToggleMode, onCycleAccent }: NavbarProp
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
+    let lastScrolled = window.scrollY > 20;
+    setScrolled(lastScrolled);
     const onScroll = () => {
-      setScrolled(window.scrollY > 20);
+      const next = window.scrollY > 20;
+      if (next !== lastScrolled) {
+        lastScrolled = next;
+        setScrolled(next);
+      }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
@@ -69,7 +74,7 @@ export function Navbar({ mode, accent, onToggleMode, onCycleAccent }: NavbarProp
     <header className="pointer-events-none fixed inset-x-0 top-4 z-40 px-4 sm:top-5 sm:px-6">
       {/* Floating Curved Frosted-Glass Pill Bar */}
       <div
-        className={`pointer-events-auto mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 rounded-full border px-3 backdrop-blur-xl transition-all duration-300 sm:h-16 sm:px-4 ${
+        className={`pointer-events-auto mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 rounded-full border px-3 backdrop-blur-md [transform:translateZ(0)] transition-[border-color,box-shadow] duration-250 sm:h-16 sm:px-4 ${
           scrolled
             ? 'border-[var(--border-strong)] bg-[var(--bg-glass)] shadow-[0_14px_40px_-14px_rgba(0,0,0,0.45)]'
             : 'border-[var(--border-subtle)] bg-[var(--bg-glass)] shadow-[0_10px_32px_-16px_rgba(0,0,0,0.3)]'
@@ -106,7 +111,7 @@ export function Navbar({ mode, accent, onToggleMode, onCycleAccent }: NavbarProp
                 key={item.id}
                 href={item.href}
                 onClick={() => handleNavClick(item.id)}
-                className={`relative shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200 lg:px-4 ${
+                className={`relative shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-medium transition-colors duration-200 lg:px-3.5 lg:text-[13px] ${
                   isActive
                     ? 'text-[var(--accent-on)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'

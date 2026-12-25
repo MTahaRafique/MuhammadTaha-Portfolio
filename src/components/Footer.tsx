@@ -1,11 +1,6 @@
-import { ArrowUp, Github, Linkedin, Mail } from 'lucide-react';
-import { NAV_ITEMS, PERSONAL_INFO, type SocialLink } from '../data/portfolio';
-
-const SOCIAL_ICON: Record<SocialLink['id'], typeof Github> = {
-  github: Github,
-  linkedin: Linkedin,
-  email: Mail,
-};
+import { ArrowUp } from 'lucide-react';
+import { NAV_ITEMS, PERSONAL_INFO } from '../data/portfolio';
+import { SocialPillLink } from './SocialPillLink';
 
 export function Footer() {
   const scrollToTop = () => {
@@ -40,22 +35,10 @@ export function Footer() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
-            {PERSONAL_INFO.socialLinks.map((link) => {
-              const Icon = SOCIAL_ICON[link.id];
-              return (
-                <a
-                  key={link.id}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={link.label}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:text-[var(--accent-text)]"
-                >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </a>
-              );
-            })}
+          <div className="flex flex-wrap items-center gap-2">
+            {PERSONAL_INFO.socialLinks.map((link) => (
+              <SocialPillLink key={link.id} link={link} size="sm" rounded="full" />
+            ))}
 
             <button
               type="button"

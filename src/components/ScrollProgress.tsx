@@ -14,9 +14,8 @@ export function ScrollProgress() {
       style={{
         scaleX,
         backgroundColor: 'var(--accent)',
-        boxShadow: '0 0 12px var(--accent-glow)',
       }}
-      className="fixed inset-x-0 top-0 z-50 h-[2px] origin-left"
+      className="fixed inset-x-0 top-0 z-50 h-[2px] origin-left will-change-transform"
     />
   );
 }

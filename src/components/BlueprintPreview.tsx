@@ -60,7 +60,7 @@ export function BlueprintPreview({
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] ${bgClass} ${aspectClass}`}
+      className={`relative w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] [contain:paint] ${bgClass} ${aspectClass}`}
     >
       {!imgError && project.thumbnail ? (
         <>
@@ -70,17 +70,19 @@ export function BlueprintPreview({
               alt=""
               aria-hidden="true"
               loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
-              className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-70 blur-xl"
+              className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-60 blur-md"
             />
           )}
           <img
             src={project.thumbnail}
             alt={`${project.title} preview`}
             loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className={`relative h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.04] ${
+            className={`relative h-full w-full transition-transform duration-350 ease-out group-hover:scale-[1.03] ${
               fit === 'contain'
                 ? useBlurBackdrop
                   ? 'object-contain'

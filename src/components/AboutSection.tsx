@@ -7,27 +7,6 @@ export function AboutSection() {
   const prefersReducedMotion = useReducedMotion() ?? false;
   const [img1Error, setImg1Error] = useState(false);
   const [img2Error, setImg2Error] = useState(false);
-  const [cvNotice, setCvNotice] = useState<string | null>(null);
-
-  const handleDownloadCV = async () => {
-    setCvNotice(null);
-    try {
-      const res = await fetch(PERSONAL_INFO.assets.cvUrl, { method: 'HEAD' });
-      const contentType = res.headers.get('content-type') || '';
-      if (!res.ok || contentType.includes('text/html')) {
-        setCvNotice('CV file not added yet — place your PDF at public/assets/cv/Muhammad-Taha-CV.pdf');
-        return;
-      }
-      const link = document.createElement('a');
-      link.href = PERSONAL_INFO.assets.cvUrl;
-      link.download = PERSONAL_INFO.assets.cvFileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch {
-      setCvNotice('CV file not added yet — place your PDF at public/assets/cv/Muhammad-Taha-CV.pdf');
-    }
-  };
 
   return (
     <section
@@ -55,9 +34,10 @@ export function AboutSection() {
                 src={PERSONAL_INFO.assets.aboutPrimary}
                 alt="Muhammad Taha portrait"
                 loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setImg1Error(true)}
-                className="absolute inset-0 h-full w-full object-cover object-[center_20%] opacity-100 transition-all duration-700 ease-out group-hover:scale-105 group-hover:opacity-0"
+                className="absolute inset-0 h-full w-full object-cover object-[center_20%] opacity-100 transition-[opacity,transform] duration-500 ease-out group-hover:scale-105 group-hover:opacity-0"
               />
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--bg-surface-elevated)] px-8 text-center opacity-100 transition-opacity duration-500 group-hover:opacity-0">
@@ -92,9 +72,10 @@ export function AboutSection() {
                 src={PERSONAL_INFO.assets.aboutSecondary}
                 alt="Muhammad Taha second portrait"
                 loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setImg2Error(true)}
-                className="absolute inset-0 h-full w-full object-cover object-[center_12%] opacity-0 transition-all duration-700 ease-out group-hover:scale-105 group-hover:opacity-100"
+                className="absolute inset-0 h-full w-full object-cover object-[center_12%] opacity-0 transition-[opacity,transform] duration-500 ease-out group-hover:scale-105 group-hover:opacity-100"
               />
             ) : (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--bg-surface)] px-8 text-center opacity-0 transition-opacity duration-500 group-hover:opacity-100">
@@ -191,19 +172,14 @@ export function AboutSection() {
           </div>
 
           <div className="mt-8 flex flex-col items-start gap-2">
-            <button
-              type="button"
-              onClick={handleDownloadCV}
+            <a
+              href={PERSONAL_INFO.assets.cvUrl}
+              download={PERSONAL_INFO.assets.cvFileName}
               className="accent-btn inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold whitespace-nowrap cursor-pointer"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>Download CV</span>
-            </button>
-            {cvNotice && (
-              <p className="text-xs text-[var(--text-muted)]" role="status">
-                {cvNotice}
-              </p>
-            )}
+            </a>
           </div>
         </motion.div>
       </div>

@@ -10,6 +10,7 @@ import { Navbar } from './components/Navbar';
 import { Preloader } from './components/Preloader';
 import { ProjectsSection } from './components/ProjectsSection';
 import { ScrollProgress } from './components/ScrollProgress';
+import { ServicesSection } from './components/ServicesSection';
 import { useTheme } from './hooks/useTheme';
 
 function MarqueeDivider() {
@@ -76,6 +77,7 @@ export default function App() {
           <LocationTechSection mode={mode} accent={accent} />
           <AboutSection />
           <ExperienceSection />
+          <ServicesSection />
           <ProjectsSection />
           <CertificationsSection />
           <ContactSection />

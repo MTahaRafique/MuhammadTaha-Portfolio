@@ -1,13 +1,8 @@
-import { type MouseEvent, useEffect, useState } from 'react';
+import { type MouseEvent, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import {
-  ArrowDownRight,
-  Download,
-  Github,
-  Linkedin,
-  Mail,
-} from 'lucide-react';
-import { PERSONAL_INFO, type SocialLink } from '../data/portfolio';
+import { ArrowDownRight, Download } from 'lucide-react';
+import { PERSONAL_INFO } from '../data/portfolio';
+import { SocialPillLink } from './SocialPillLink';
 
 function useTypewriter(words: string[], disabled: boolean) {
   const [index, setIndex] = useState(0);
@@ -46,25 +41,21 @@ function useTypewriter(words: string[], disabled: boolean) {
   return words[index].slice(0, subIndex);
 }
 
-const SOCIAL_ICON: Record<SocialLink['id'], typeof Github> = {
-  github: Github,
-  linkedin: Linkedin,
-  email: Mail,
-};
-
 export function HeroSection() {
   const prefersReducedMotion = useReducedMotion() ?? false;
   const typedRole = useTypewriter(PERSONAL_INFO.typewriterRoles, prefersReducedMotion);
   const [imgError, setImgError] = useState(false);
   const [isFrameActive, setIsFrameActive] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
-  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
+  const glowRef = useRef<HTMLDivElement | null>(null);
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion || !glowRef.current) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setMousePos({ x, y });
+    glowRef.current.style.setProperty('--mx', `${x.toFixed(1)}%`);
+    glowRef.current.style.setProperty('--my', `${y.toFixed(1)}%`);
   };
 
   const handleProfilePointerMove = (e: MouseEvent<HTMLDivElement>) => {
@@ -93,12 +84,14 @@ export function HeroSection() {
       {/* Subtle architectural grid backdrop */}
       <div className="hero-grid-bg pointer-events-none absolute inset-0 opacity-60" />
 
-      {/* Ambient mouse-follow light */}
+      {/* Ambient mouse-follow light (zero React re-renders via CSS vars) */}
       {!prefersReducedMotion && (
         <div
-          className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+          ref={glowRef}
+          className="pointer-events-none absolute inset-0"
           style={{
-            background: `radial-gradient(560px circle at ${mousePos.x}% ${mousePos.y}%, var(--accent-soft), transparent 68%)`,
+            background:
+              'radial-gradient(480px circle at var(--mx, 50%) var(--my, 50%), var(--accent-soft), transparent 68%)',
           }}
         />
       )}
@@ -158,28 +151,11 @@ export function HeroSection() {
             </a>
           </div>
 
-          {/* Social Links */}
+          {/* Social Links — smoothly expand to show name on hover/focus */}
           <div className="mt-8 flex flex-wrap items-center gap-2.5">
-            {PERSONAL_INFO.socialLinks.map((link) => {
-              const Icon = SOCIAL_ICON[link.id];
-              return (
-                <a
-                  key={link.id}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={link.label}
-                  title={
-                    link.isPlaceholder
-                      ? `${link.label} (replace placeholder URL in src/data/portfolio.ts)`
-                      : link.label
-                  }
-                  className="group flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-border)] hover:text-[var(--accent-text)]"
-                >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </a>
-              );
-            })}
+            {PERSONAL_INFO.socialLinks.map((link) => (
+              <SocialPillLink key={link.id} link={link} size="md" rounded="lg" />
+            ))}
             <span className="ml-2 text-xs text-[var(--text-muted)]">
               {PERSONAL_INFO.location.label}
             </span>
@@ -207,7 +183,7 @@ export function HeroSection() {
           >
             {/* Breathing soft theme aurora glow behind the frame */}
             <div
-              className="profile-aurora pointer-events-none absolute -inset-6 rounded-full blur-3xl"
+              className="profile-aurora pointer-events-none absolute -inset-4 rounded-full blur-2xl"
               style={{
                 background:
                   'radial-gradient(circle, var(--accent-glow) 0%, var(--accent-soft) 45%, transparent 72%)',
@@ -313,6 +289,8 @@ export function HeroSection() {
                 <img
                   src={PERSONAL_INFO.assets.profilePrimary}
                   alt="Muhammad Taha — Software Engineer"
+                  decoding="async"
+                  fetchPriority="high"
                   referrerPolicy="no-referrer"
                   onError={() => setImgError(true)}
                   className="h-full w-full object-cover object-[center_22%] transition-transform duration-700 ease-out group-hover:scale-105"

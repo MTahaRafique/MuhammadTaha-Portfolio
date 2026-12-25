@@ -16,6 +16,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Home', href: '#home' },
   { id: 'about', label: 'About', href: '#about' },
   { id: 'experience', label: 'Experience', href: '#experience' },
+  { id: 'services', label: 'Services', href: '#services' },
   { id: 'projects', label: 'Projects', href: '#projects' },
   { id: 'certifications', label: 'Certifications', href: '#certifications' },
   { id: 'contact', label: 'Contact', href: '#contact' },
@@ -80,15 +81,19 @@ export const PERSONAL_INFO = {
     description:
       "Have an idea, project, or opportunity? I'd love to connect and explore how we can build something meaningful together.",
     /**
-     * Direct contact email address.
+     * Direct contact email address & WhatsApp number (from CV: 0331-5634467).
      */
     email: 'muhammad.taha1402@gmail.com',
+    whatsappNumber: '923315634467',
+    whatsappDisplay: '+92 331 5634467',
     isEmailPlaceholder: false,
     /**
-     * Optional real form endpoint (e.g., Formspree URL or backend API route).
-     * Configure VITE_CONTACT_FORM_ENDPOINT in your .env file to enable direct sending.
+     * Sends form submissions directly to Muhammad Taha's Gmail via FormSubmit AJAX.
+     * Can be overridden with VITE_CONTACT_FORM_ENDPOINT (e.g. Formspree) in .env.
      */
-    formEndpoint: import.meta.env.VITE_CONTACT_FORM_ENDPOINT || '',
+    formEndpoint:
+      import.meta.env.VITE_CONTACT_FORM_ENDPOINT ||
+      'https://formsubmit.co/ajax/muhammad.taha1402@gmail.com',
   },
   socialLinks: [
     {
